@@ -1,0 +1,28 @@
+ARM6502 V0.3.8 by Fredrik Ahlstrom (FluBBa), public domain (see LICENSE.md),
+from https://github.com/FluBBaOfWard/ARM6502 at commit 59c9610dd48c.
+
+Changed for the Atari 2600 player, only when CPU_2600 is defined (M6502mac.h):
+ - zero page reads/writes below $80 go to the TIA (tiaZpRead/tiaZpWrite in source/glue.s)
+ - the stack is in zero page (S indexes page 0, not page 1), and pushes below $80 write the TIA
+ - the illegal opcodes games use (LAX, SAX, DCP, ISB, the illegal NOPs) stay in IWRAM, the rarely
+   used ones (SLO, RLA, SRE, RRA, the unstable kinds) go to EWRAM (coldOp/coldEnd macros), and so
+   do the entry, reset and state code and the opcode table that m6502Init copies (M6502.s)
+ - the core runs a whole frame per call: at the end of each scanline m6502OutOfCycles calls
+   vcsLine() in source/vcs.c and carries on (M6502.s)
+ - memRead8 reads cartridge ROM itself; zero-page stores to the TIA go straight to glue.s
+   (tiaStoreZp), which also fetches the next opcode (M6502.s, M6502mac.h)
+ - the core struct has m6502TiaLogTop: the TIA write log grows down the ARM stack (M6502.i/.h)
+
+Timing fixes (bus-cycle exact TIA writes; checked against a cycle-exact reference, 20 games x 301
+frames of TIA write logs identical):
+ - indexed and indirect stores subtract the cycles before their bus write first (EAT_AXW, EAT_IIX,
+   EAT_IIY, EAT_IIYW in M6502mac.h; the handler counts in M6502.s are N-EAT_x), so a store to the
+   TIA is logged on its real write cycle: abs,X/abs,Y cycle 5, (zp),Y and (zp,X) cycle 6
+ - read-modify-write instructions do the 6502's two writes (old value, then new value) on their
+   real cycles: readWriteMem/writeMemRmw with cartWriteRmw, tiaZpRmwRead(I), tiaZpRmwWrite(I) in
+   glue.s (EAT_RMW); LSR zp on the TIA area now goes to the TIA too (it skipped it)
+ - RMW keeps r0 across the dummy write (cartWriteRmw): LSR $0282 in Keystone Kapers read the
+   console switches as garbage and reset the game
+ - decimal-mode ADC/SBC charge the cycles of their addressing mode (opADC_Dec2..8, opSBC_Dec2..8;
+   they always charged 5)
+ - SAX stores through opSTORE (its TIA write cycle)

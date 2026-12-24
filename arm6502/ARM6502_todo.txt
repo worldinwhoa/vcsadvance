@@ -1,0 +1,10 @@
+ARM6502 To do
+--------------
+
+	Add define for 65C02 to handle:
+	* Read/modify write.
+	* Page wrap handling.
+	* More?
+	Optimize decimal mode.
+	Optimize NMI/IRQ check.
+	Make core completly objectified?
