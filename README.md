@@ -44,7 +44,7 @@ The 6502 runs a whole scanline while each write to the graphics chip is only log
 - **[ARM6502](https://github.com/FluBBaOfWard/ARM6502)** by Fredrik Ahlström (FluBBa), public domain, is the processor core. `arm6502/CHANGES-FOR-2600.txt` lists what was changed.
 - **[Stella](https://stella-emu.github.io/)** by Bradford W. Mott, Stephen Anthony and the Stella Team. The timing rules, the sound model and the cartridge detection follow Stella.
 - **[devkitPro](https://devkitpro.org/)** for devkitARM and libgba.
-- Written with help by[Claude Code](https://claude.com/claude-code).
+- Written with help by [Claude Code](https://claude.com/claude-code).
 
 ## License
 
